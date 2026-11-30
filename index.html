@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="Find the next unplayed episode in your Spotify podcasts.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Podcast Finder</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand-mark" aria-hidden="true">▶</div>
+      <div><h1>Podcast Finder</h1><p>Find the next episode in your listening order.</p></div>
+    </header>
+
+    <section class="panel" id="connectPanel">
+      <h2>Connect Spotify</h2>
+      <p class="muted">Sign in with Spotify to let this app read your saved shows and episode progress. It will not change your library or playback unless you choose an episode.</p>
+      <label for="clientId">Spotify Client ID</label>
+      <input id="clientId" autocomplete="off" placeholder="Paste your Spotify app Client ID">
+      <p class="hint">Create an app in the Spotify Developer Dashboard and add this exact Redirect URI: <code id="redirectUri"></code></p>
+      <button id="connectBtn" class="primary">Connect to Spotify</button>
+      <p id="authError" class="error" role="alert"></p>
+    </section>
+
+    <section class="panel hidden" id="finderPanel">
+      <div class="section-head"><div><h2>Find your next episode</h2><p class="muted" id="accountLabel"></p></div><button class="quiet" id="disconnectBtn">Disconnect</button></div>
+      <label for="showSelect">Podcast</label>
+      <select id="showSelect"><option value="">Loading saved podcasts…</option></select>
+      <div class="two">
+        <div><label for="sortOrder">Episode order</label><select id="sortOrder"><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></div>
+        <div><label for="completedRule">Completed episodes</label><select id="completedRule"><option value="skip">Skip completed</option><option value="include">Include completed</option></select></div>
+      </div>
+      <label for="prefixes">Exclude titles starting with (one per line)</label>
+      <textarea id="prefixes" rows="4" placeholder="Rerun&#10;Repeat&#10;Rebroadcast&#10;Best of"></textarea>
+      <p class="hint">Matching ignores capitalization and leading spaces. Only the beginning of the title is checked.</p>
+      <button id="findBtn" class="primary">Find next episode</button>
+      <p id="status" class="status" aria-live="polite"></p>
+      <div id="result" class="result hidden"></div>
+    </section>
+
+    <section class="panel note">
+      <h2>What this version can access</h2>
+      <p class="muted">The app reads the show's episode catalogue and requests Spotify's per-episode playback-position data. It skips episodes marked fully played and refuses to guess if Spotify omits completion data.</p>
+      <p class="muted small">Your Client ID and access token stay in this browser. This is a prototype, not an official Spotify product. Spotify Development Mode currently requires the app owner to have Premium and limits each app to five authorized users.</p>
+    </section>
+    <footer>Podcast Finder · Runs locally in your browser</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
