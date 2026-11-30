@@ -25,7 +25,7 @@ async function connect(){
   if(!clientId){showError("Enter your Spotify Client ID first.");return;}
   if(!window.isSecureContext){showError("Spotify sign-in requires HTTPS or localhost. Deploy this PWA to an HTTPS host first.");return;}
   const verifier=randomString(64), challenge=base64url(new Uint8Array(await sha256(verifier)));
-  localStorage.setItem("spotify_client_id",clientId);
+  sessionStorage.setItem("spotify_client_id",clientId);
   const params=new URLSearchParams({client_id:clientId,response_type:"code",redirect_uri:REDIRECT_URI,scope:SCOPES.join(" "),code_challenge_method:"S256",code_challenge:challenge});
   location.href=`https://accounts.spotify.com/authorize?${params}`;
 }
