@@ -42,10 +42,45 @@ async function exchangeCode(){
   }catch(e){showError(`Could not sign in: ${e.message}`);}
 }
 async function api(path){
-  if(!accessToken||Date.now()>=tokenExpiresAt)throw new Error("Your Spotify session expired. Please reconnect.");
-  const r=await fetch(`${API}${path}`,{headers:{Authorization:`Bearer ${accessToken}`}});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.error?.message||`Spotify API error (${r.status})`);
+  if(!accessToken || Date.now() >= tokenExpiresAt) {
+    throw new Error("Your Spotify session expired. Please reconnect.");
+  }
+
+  const url = `${API}${path}`;
+
+  let response;
+
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      }
+    });
+  } catch (e) {
+    throw new Error(
+      `NETWORK ERROR while requesting: ${path}\n` +
+      `Full URL: ${url}\n` +
+      `Browser error: ${e.message}\n` +
+      `Possible causes: CORS, network blocking, or an unavailable endpoint.`
+    );
+  }
+
+  const responseText = await response.text();
+
+  let data = {};
+  try {
+    data = JSON.parse(responseText);
+  } catch (e) {
+    data = { rawResponse: responseText.slice(0, 500) };
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `HTTP ${response.status} while requesting: ${path}\n` +
+      `Spotify response: ${JSON.stringify(data)}`
+    );
+  }
+
   return data;
 }
 async function showFinder(){
