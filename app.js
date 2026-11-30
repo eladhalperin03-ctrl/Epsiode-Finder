@@ -9,6 +9,7 @@ let accessToken = null;
 let tokenExpiresAt = 0;
 
 $("redirectUri").textContent = REDIRECT_URI;
+$("clientId").value = localStorage.getItem("spotify_client_id") || "";
 
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function randomString(length=64){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";const a=new Uint8Array(length);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join("");}
@@ -24,8 +25,7 @@ async function connect(){
   if(!clientId){showError("Enter your Spotify Client ID first.");return;}
   if(!window.isSecureContext){showError("Spotify sign-in requires HTTPS or localhost. Deploy this PWA to an HTTPS host first.");return;}
   const verifier=randomString(64), challenge=base64url(new Uint8Array(await sha256(verifier)));
-  sessionStorage.setItem("pkce_verifier",verifier);
-  sessionStorage.setItem("spotify_client_id",clientId);
+  localStorage.setItem("spotify_client_id",clientId);
   const params=new URLSearchParams({client_id:clientId,response_type:"code",redirect_uri:REDIRECT_URI,scope:SCOPES.join(" "),code_challenge_method:"S256",code_challenge:challenge});
   location.href=`https://accounts.spotify.com/authorize?${params}`;
 }
