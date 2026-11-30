@@ -78,7 +78,7 @@ async function findNext(){
     // With user-read-playback-position, Spotify's show-episodes response can include
     // resume_point.fully_played for each episode. Treat missing progress data as unknown.
     const show=await api(`/shows/${encodeURIComponent(showId)}`);
-    const episodes=[];let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=from_token`;
+    const episodes=[];let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=IL`;
     while(path){const page=await api(path);episodes.push(...(page.items||[]));path=page.next?new URL(page.next).pathname+new URL(page.next).search:null;}
     const prefixes=$("prefixes").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const order=$("sortOrder").value;
