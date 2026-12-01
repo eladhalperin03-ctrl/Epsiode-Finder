@@ -77,8 +77,8 @@ async function findNext(){
   try{
     // With user-read-playback-position, Spotify's show-episodes response can include
     // resume_point.fully_played for each episode. Treat missing progress data as unknown.
-    const show=await api(`/shows/${encodeURIComponent(showId)}`);
-    const episodes=[];let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=from_token`;
+    const episodes=[];
+    let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=IL`;
     while(path){const page=await api(path);episodes.push(...(page.items||[]));path=page.next?new URL(page.next).pathname+new URL(page.next).search:null;}
     const prefixes=$("prefixes").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const order=$("sortOrder").value;
@@ -97,7 +97,7 @@ async function findNext(){
     const first=eligible[0];
     $("result").innerHTML="";
     const h=document.createElement("h3");h.textContent=first.name||"Untitled episode";
-    const p1=document.createElement("p");p1.textContent=show.name||showName;
+    const p1=document.createElement("p");p1.textContent=showName;
     const p2=document.createElement("p");p2.textContent=`Release date: ${first.release_date||"Unknown"}`;
     const p3=document.createElement("p");p3.textContent=`Progress: ${first.resume_point.fully_played ? "Completed" : first.resume_point.resume_position_ms>0 ? "Started, not completed" : "Not started"}`;
     const p4=document.createElement("p");p4.textContent=`Checked ${episodes.length} episodes; skipped ${episodes.length-titleEligible.length} title exclusions and ${titleEligible.length-eligible.length} completed episodes.`;
