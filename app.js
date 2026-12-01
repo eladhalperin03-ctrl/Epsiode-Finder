@@ -9,7 +9,6 @@ let accessToken = null;
 let tokenExpiresAt = 0;
 
 $("redirectUri").textContent = REDIRECT_URI;
-$("clientId").value = localStorage.getItem("spotify_client_id") || "";
 
 function base64url(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function randomString(length=64){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";const a=new Uint8Array(length);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join("");}
@@ -21,11 +20,12 @@ function loadSession(){accessToken=sessionStorage.getItem("spotify_token");token
 
 async function connect(){
   showError("");
-  const clientId = $("clientId").value.trim();
+  const clientId=$("clientId").value.trim();
   if(!clientId){showError("Enter your Spotify Client ID first.");return;}
   if(!window.isSecureContext){showError("Spotify sign-in requires HTTPS or localhost. Deploy this PWA to an HTTPS host first.");return;}
   const verifier=randomString(64), challenge=base64url(new Uint8Array(await sha256(verifier)));
-  localStorage.setItem("spotify_client_id",clientId);
+  sessionStorage.setItem("pkce_verifier",verifier);
+  sessionStorage.setItem("spotify_client_id",clientId);
   const params=new URLSearchParams({client_id:clientId,response_type:"code",redirect_uri:REDIRECT_URI,scope:SCOPES.join(" "),code_challenge_method:"S256",code_challenge:challenge});
   location.href=`https://accounts.spotify.com/authorize?${params}`;
 }
@@ -42,45 +42,10 @@ async function exchangeCode(){
   }catch(e){showError(`Could not sign in: ${e.message}`);}
 }
 async function api(path){
-  if(!accessToken || Date.now() >= tokenExpiresAt) {
-    throw new Error("Your Spotify session expired. Please reconnect.");
-  }
-
-  const url = `${API}${path}`;
-
-  let response;
-
-  try {
-    response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`
-      }
-    });
-  } catch (e) {
-    throw new Error(
-      `NETWORK ERROR while requesting: ${path}\n` +
-      `Full URL: ${url}\n` +
-      `Browser error: ${e.message}\n` +
-      `Possible causes: CORS, network blocking, or an unavailable endpoint.`
-    );
-  }
-
-  const responseText = await response.text();
-
-  let data = {};
-  try {
-    data = JSON.parse(responseText);
-  } catch (e) {
-    data = { rawResponse: responseText.slice(0, 500) };
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      `HTTP ${response.status} while requesting: ${path}\n` +
-      `Spotify response: ${JSON.stringify(data)}`
-    );
-  }
-
+  if(!accessToken||Date.now()>=tokenExpiresAt)throw new Error("Your Spotify session expired. Please reconnect.");
+  const r=await fetch(`${API}${path}`,{headers:{Authorization:`Bearer ${accessToken}`}});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error?.message||`Spotify API error (${r.status})`);
   return data;
 }
 async function showFinder(){
@@ -113,7 +78,7 @@ async function findNext(){
     // With user-read-playback-position, Spotify's show-episodes response can include
     // resume_point.fully_played for each episode. Treat missing progress data as unknown.
     const show=await api(`/shows/${encodeURIComponent(showId)}`);
-    const episodes=[];let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=IL`;
+    const episodes=[];let path=`/shows/${encodeURIComponent(showId)}/episodes?limit=50&market=from_token`;
     while(path){const page=await api(path);episodes.push(...(page.items||[]));path=page.next?new URL(page.next).pathname+new URL(page.next).search:null;}
     const prefixes=$("prefixes").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const order=$("sortOrder").value;
