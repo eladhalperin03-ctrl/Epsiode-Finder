@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const REDIRECT_URI = `${location.origin}${location.pathname}`;
 const SCOPES = ["user-read-private","user-library-read","user-read-playback-position"];
-const API = "https://api.spotify.com/v1";
+const API = "https://spotify-podcast-proxy.eladhalperin03.workers.dev/spotify/v1";
 let accessToken = null;
 let tokenExpiresAt = 0;
 
@@ -41,11 +41,33 @@ async function exchangeCode(){
     history.replaceState({}, "", location.pathname);showFinder();
   }catch(e){showError(`Could not sign in: ${e.message}`);}
 }
-async function api(path){
-  if(!accessToken||Date.now()>=tokenExpiresAt)throw new Error("Your Spotify session expired. Please reconnect.");
-  const r=await fetch(`${API}${path}`,{headers:{Authorization:`Bearer ${accessToken}`}});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(data.error?.message||`Spotify API error (${r.status})`);
+async function api(path) {
+  if (!accessToken || Date.now() >= tokenExpiresAt) {
+    throw new Error("Your Spotify session expired. Please reconnect.");
+  }
+
+  let apiPath = path;
+
+  // Spotify pagination URLs contain /v1, but the proxy already includes it.
+  if (path.startsWith("https://api.spotify.com/")) {
+    const nextUrl = new URL(path);
+    apiPath = nextUrl.pathname.replace(/^\/v1/, "") + nextUrl.search;
+  } else if (path.startsWith("/v1/")) {
+    apiPath = path.slice(3);
+  }
+
+  const r = await fetch(`${API}${apiPath}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  });
+
+  const data = await r.json().catch(() => ({}));
+
+  if (!r.ok) {
+    throw new Error(data.error?.message || `Spotify API error (${r.status})`);
+  }
+
   return data;
 }
 async function showFinder(){
