@@ -21,7 +21,7 @@ function loadSession(){accessToken=sessionStorage.getItem("spotify_token");token
 
 async function connect(){
   showError("");
-  const clientId=$("fa5593bd2ebb483b8cdbc531837467b8").value.trim();
+  const clientId = $("clientId").value.trim();
   if(!clientId){showError("Enter your Spotify Client ID first.");return;}
   if(!window.isSecureContext){showError("Spotify sign-in requires HTTPS or localhost. Deploy this PWA to an HTTPS host first.");return;}
   const verifier=randomString(64), challenge=base64url(new Uint8Array(await sha256(verifier)));
